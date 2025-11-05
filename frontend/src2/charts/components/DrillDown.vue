@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { debounce } from 'frappe-ui'
 import { Combine } from 'lucide-vue-next'
-import { inject, provide, ref, nextTick } from 'vue'
+import { inject, provide, ref, nextTick, onMounted } from 'vue'
 import { wheneverChanges } from '../../helpers'
 import QueryBuilderToolbar from '../../query/components/QueryBuilderToolbar.vue'
 import QueryDataTable from '../../query/components/QueryDataTable.vue'
@@ -24,6 +24,71 @@ if (dashboard && chartName) {
 
 const show = defineModel<boolean>()
 const isQueryReady = ref(false)
+const isInIframe = ref(false)
+
+onMounted(() => {
+	// Detect if component is rendered inside an iframe
+	isInIframe.value = window.self !== window.top
+	
+	// If in iframe, ensure modal container exists and is properly styled
+	if (isInIframe.value) {
+		// Ensure #modals container exists
+		let modalsContainer = document.getElementById('modals')
+		if (!modalsContainer) {
+			modalsContainer = document.createElement('div')
+			modalsContainer.id = 'modals'
+			document.body.appendChild(modalsContainer)
+		}
+		
+		// Add iframe-specific styles to ensure modals are visible
+		const style = document.createElement('style')
+		style.id = 'iframe-modal-fix'
+		style.textContent = `
+			/* Ensure Dialog overlay covers entire iframe viewport */
+			/* Target common dialog/modal overlay patterns */
+			body > [role="dialog"],
+			body > [data-dialog-overlay],
+			body > .dialog-overlay,
+			body > .modal-overlay,
+			#modals [role="dialog"],
+			#modals [data-dialog-overlay],
+			#modals .dialog-overlay,
+			#modals .modal-overlay {
+				position: fixed !important;
+				top: 0 !important;
+				left: 0 !important;
+				width: 100vw !important;
+				height: 100vh !important;
+				z-index: 999998 !important;
+			}
+			
+			/* Ensure Dialog content is visible */
+			body > [role="dialog"] > *,
+			body > [data-dialog-content],
+			body > .dialog-content,
+			body > .modal-content,
+			#modals [role="dialog"] > *,
+			#modals [data-dialog-content],
+			#modals .dialog-content,
+			#modals .modal-content {
+				position: relative !important;
+				z-index: 999999 !important;
+			}
+			
+			/* Prevent overflow clipping on containers */
+			html, body {
+				overflow: visible !important;
+			}
+			
+			/* Ensure modals container doesn't clip */
+			#modals {
+				position: relative !important;
+				z-index: 999999 !important;
+			}
+		`
+		document.head.appendChild(style)
+	}
+})
 
 wheneverChanges(
 	show,

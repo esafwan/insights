@@ -32,3 +32,8 @@ provide('dashboard', dashboard)
 		</div>
 	</div>
 </template>
+
+<style scoped>
+/* Note: Modals are handled by DrillDown component's iframe detection */
+/* This component uses overflow-hidden for layout, which is fine */
+</style>
